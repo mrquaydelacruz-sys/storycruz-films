@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import type { SiteRoutes } from '../routes'
 import s from '../site.module.css'
-import { Crumbs } from '../components/ui'
+import p from '../paper.module.css'
+import { EnvelopeInvite, PageHero, PaperEdge } from '../components/Stationery'
 import Reveal from '../components/Reveal'
 import { getStory } from '../data'
 
@@ -16,24 +17,25 @@ export default async function ExperienceView({ routes }: { routes: SiteRoutes })
   ]
   return (
     <>
-      <section className={`${s.wrap} ${s.pageHead}`}>
-        <Crumbs items={[{ label: routes.homeLabel, href: routes.home }, { label: 'Experience' }]} />
-        <h1 className={s.h1}>The <em>experience.</em></h1>
-        {d.inquireParagraphs[0] && <p className={s.lede} style={{ maxWidth: '44rem' }}>{d.inquireParagraphs[0]}</p>}
-      </section>
+      <PageHero look="experience" crumbs={[{ label: routes.homeLabel, href: routes.home }, { label: 'Experience' }]} title={<>The <em>experience.</em></>}>
+        {d.inquireParagraphs[0] && <p className={s.lede} style={{ fontSize: 'clamp(1.15rem,1.7vw,1.4rem)' }}>{d.inquireParagraphs[0]}</p>}
+      </PageHero>
 
-      <section className={`${s.wrap} ${s.section}`} style={{ paddingTop: '1rem' }}>
-        <Reveal>
+      <div className={p.torn}><PaperEdge tone="ivory" />
+      <section className={`${s.wrap} ${s.section}`} style={{ paddingTop: '2.5rem' }}>
+        <Reveal deal>
           <p className={s.eyebrow}>How it works</p>
-          <ol className={s.steps}>
-            <li><h3 className={s.h3}>Connect</h3><p className={s.muted}>Reach out and we’ll get to know each other.</p></li>
-            <li><h3 className={s.h3}>Share your day</h3><p className={s.muted}>We learn about your day and what matters to you.</p></li>
-            <li><h3 className={s.h3}>Investment guide</h3><p className={s.muted}>We send our guide with the services we offer and pricing.</p></li>
+          <ol className={p.steps}>
+            <li><span className={p.stepNo}>First</span><h3 className={s.h3}>Connect</h3><p>Reach out and we’ll get to know each other.</p></li>
+            <li><span className={p.stepNo}>Then</span><h3 className={s.h3}>Share your day</h3><p>We learn about your day and what matters to you.</p></li>
+            <li><span className={p.stepNo}>Next</span><h3 className={s.h3}>Investment guide</h3><p>We send our guide with the services we offer and pricing.</p></li>
           </ol>
         </Reveal>
       </section>
+      </div>
 
-      <section className={`${s.section} ${s.band}`}>
+      <section className={`${s.section} ${s.band} ${p.torn}`} style={{ paddingBottom: '10rem' }}>
+        <PaperEdge tone="wash" />
         <div className={s.wrap}>
           <p className={s.eyebrow}>What we offer</p>
           <div className={s.offers}>
@@ -51,14 +53,11 @@ export default async function ExperienceView({ routes }: { routes: SiteRoutes })
         </div>
       </section>
 
-      <section className={`${s.section} ${s.cta}`}>
-        <div className={`${s.wrap} ${s.narrow}`}>
-          <h2 className={s.h2}>{d.inquireTitle ?? 'Your next chapter begins'}</h2>
-          <div className={s.btnRow}>
-            <Link href={routes.inquire} className={`${s.btn} ${s.btnLight}`}>Start an inquiry{routes.demoSuffix}</Link>
-          </div>
+      <EnvelopeInvite id="scp-cta" title={d.inquireTitle ?? 'Your next chapter begins'}>
+        <div className={p.letterBtns}>
+          <Link href={routes.inquire} className={`${s.btn} ${s.btnSolid}`}>Start an inquiry{routes.demoSuffix}</Link>
         </div>
-      </section>
+      </EnvelopeInvite>
     </>
   )
 }

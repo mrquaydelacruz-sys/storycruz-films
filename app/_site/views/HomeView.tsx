@@ -1,9 +1,11 @@
 import Link from 'next/link'
 import type { SiteRoutes } from '../routes'
 import s from '../site.module.css'
+import p from '../paper.module.css'
 import Reveal from '../components/Reveal'
 import { Arrow, Photo, PlayIcon } from '../components/ui'
-import { Contour, TornEdge, Wash } from '../components/Art'
+import Scene from '../components/Scene'
+import { EnvelopeInvite, PaperEdge, Prop, move } from '../components/Stationery'
 import { getAlbums, getFilms, getHome, getStory, matchPairs, formatDate } from '../data'
 
 
@@ -16,88 +18,92 @@ export default async function HomeView({ routes }: { routes: SiteRoutes }) {
 
   return (
     <>
-      {/* HERO */}
-      <section className={`${s.hero} ${s.artSection} ${s.grain}`} aria-labelledby="scp-h1">
-        <div className={`${s.artLayer} ${s.fadeBottom}`} aria-hidden="true">
-          <Wash tone="olive" className={s.heroWashA} />
-          <Wash tone="sand" className={s.heroWashB} />
-          <Contour variant="ridge" animate className={s.heroContour} />
-        </div>
-        <div className={`${s.wrap} ${s.heroGrid} ${s.above}`}>
-          <div className={s.heroCopy}>
-            <p className={s.eyebrow}>Story Cruz Films · {story.location}</p>
+      {/* OPENING — an invitation suite laid out on the table; the layers slide apart on scroll */}
+      <Scene mode="hero" className={`${p.table} ${p.groundOlive} ${p.hero}`} aria-labelledby="scp-h1">
+        <div className={p.heroStage}>
+          <Prop art="paper-sage" className={p.bgSage} eager r={-7} sx={-90} sy={-30} sr={-7} d={5} i={0} />
+          <Prop art="paper-blush" className={p.bgBlush} eager r={6} sx={90} sy={50} sr={7} d={6} i={1} />
+          <Prop art="eucalyptus" className={p.fEuc} eager r={-12} sx={-60} sy={-150} sr={-12} d={16} i={5} />
+          <Prop art="cosmos" className={p.fCos} eager r={-16} sx={70} sy={-120} sr={12} d={15} i={6} />
+
+          {album && (
+            <Link href={routes.photos} className={`${p.print} ${p.printL}`} style={move({ r: -6, sx: -110, sy: 40, sr: -9, d: 10, i: 2 })}>
+              <span className={p.printCard}>
+                <span className={`${s.frame} ${s.kenburns}`} style={{ display: 'block' }}>
+                  <Photo src={album.coverUrl ?? home.heroUrl} alt={`Wedding photograph — ${album.couple}`} sizes="(max-width: 62rem) 45vw, 22vw" priority />
+                </span>
+                <span className={p.printNote}>{album.couple}, in photographs</span>
+              </span>
+            </Link>
+          )}
+          {film && (
+            <Link href={routes.films} className={`${p.print} ${p.printR}`} style={move({ r: 5, sx: 110, sy: 70, sr: 9, d: 12, i: 3 })}>
+              <span className={p.printCard}>
+                <span className={`${s.frame} ${s.kenburns}`} style={{ display: 'block' }}>
+                  <Photo src={film.thumbUrl} alt={`Wedding film still — ${film.couple}`} sizes="(max-width: 62rem) 80vw, 40vw" priority />
+                  <span className={s.playBadge} aria-hidden="true"><PlayIcon /></span>
+                </span>
+                <span className={p.printNote}>{film.couple}, on film</span>
+              </span>
+            </Link>
+          )}
+
+          <div className={`${p.sheet} ${p.heroSheet}`} style={move({ r: -0.6, sy: -70, sr: 1.5, d: 3, i: 2 })}>
+            <p className={s.eyebrow}>{story.location}</p>
             <h1 id="scp-h1" className={s.h1}>
               Wedding photography &amp; films that <em>feel like you.</em>
             </h1>
             <p className={s.lede}>Honest moments. Meaningful stories.</p>
-            <div className={s.btnRow}>
+            <div className={p.heroBtns}>
               <Link href={routes.photos} className={`${s.btn} ${s.btnSolid}`}>Explore Photography</Link>
-              <Link href={routes.films} className={`${s.btn} ${s.btnSolid}`}>Watch Our Films</Link>
+              <Link href={routes.films} className={`${s.btn} ${s.btnGhost}`}>Watch Our Films</Link>
             </div>
           </div>
 
-          <div className={s.heroFrames}>
-            {album && (
-              <Link href={routes.photos} className={s.heroFrame}>
-                <div className={`${s.frame} ${s.kenburns}`}>
-                  <span className={s.tag}>Photography</span>
-                  <Photo src={album.coverUrl ?? home.heroUrl} alt={`Wedding photograph — ${album.couple}`} sizes="(max-width: 62rem) 50vw, 28vw" priority />
-                </div>
-                <span className={s.caption}>{album.couple}</span>
-              </Link>
-            )}
-            {film && (
-              <Link href={routes.films} className={s.heroFrame}>
-                <div className={`${s.frame} ${s.kenburns}`}>
-                  <span className={s.tag}>Film</span>
-                  <Photo src={film.thumbUrl} alt={`Wedding film still — ${film.couple}`} sizes="(max-width: 62rem) 50vw, 28vw" priority />
-                  <span className={s.playBadge} aria-hidden="true"><PlayIcon /></span>
-                </div>
-                <span className={s.caption}>{film.couple}</span>
-              </Link>
-            )}
-          </div>
+          <Prop art="rose" className={p.fRose} eager r={-10} sx={-40} sy={-210} sr={24} d={24} i={7} />
+          <Prop art="ranunculus" className={p.fRan} eager r={10} sx={50} sy={-190} sr={-26} d={22} i={8} />
+          <Prop art="rings" className={p.fRings} eager r={-8} sx={-20} sy={-260} sr={10} d={30} i={9} />
         </div>
-      </section>
+      </Scene>
 
-      {/* TWO DOORS — equal weight */}
-      <section className={`${s.section} ${s.artSection}`} style={{ paddingTop: 0 }} aria-labelledby="scp-two">
-        <div className={`${s.wrap} ${s.above}`}>
+      {/* TWO DOORS — equal weight, each mounted on its own sheet */}
+      <Scene className={`${s.section} ${p.torn}`} aria-labelledby="scp-two">
+        <PaperEdge tone="ivory" />
+        <div className={s.wrap}>
           <Reveal>
             <p className={s.eyebrow}>Two ways we tell your story</p>
             <h2 id="scp-two" className={s.h2} style={{ maxWidth: '40rem' }}>
               One team. <em>Stills and motion,</em> side by side.
             </h2>
           </Reveal>
-          <div className={s.doors} style={{ marginTop: 'clamp(2rem,4vw,3.5rem)' }}>
-            <Reveal>
-              <Link href={routes.photos} className={s.door} style={{ display: 'block' }}>
-                <div className={`${s.frame} ${s.zoom}`}>
-                  <Photo src={albums[1]?.coverUrl ?? album?.coverUrl ?? null} alt="A recent wedding photograph" sizes="(max-width: 48rem) 100vw, 50vw" />
+          <div className={p.doors} style={{ marginTop: 'clamp(4.5rem,6vw,5rem)', marginBottom: '4rem' }}>
+            <Prop art="bow" className={p.dBow} r={-4} sy={-50} sr={9} d={8} />
+            <Reveal deal>
+              <Link href={routes.photos} className={`${p.door} ${p.doorSage}`}>
+                <div className={`${s.frame} ${s.zoom} ${p.doorPhoto}`}>
+                  <Photo src={albums[1]?.coverUrl ?? album?.coverUrl ?? null} alt="A recent wedding photograph" sizes="(max-width: 48rem) 100vw, 45vw" />
                 </div>
-                <div className={s.doorBody}>
-                  <h3 className={s.h3}>Photography</h3>
-                  <p>Candid, documentary-style wedding photographs with a warm, moody feel.</p>
-                  <span className={s.arrowLink}>Explore Photography <Arrow /></span>
-                </div>
+                <h3 className={s.h3}>Photography</h3>
+                <p>Candid, documentary-style wedding photographs with a warm, moody feel.</p>
+                <span className={s.arrowLink}>Explore Photography <Arrow /></span>
               </Link>
             </Reveal>
-            <Reveal delay={120}>
-              <Link href={routes.films} className={s.door} style={{ display: 'block' }}>
-                <div className={`${s.frame} ${s.zoom}`}>
-                  <Photo src={films[1]?.thumbUrl ?? film?.thumbUrl ?? null} alt="A recent wedding film still" sizes="(max-width: 48rem) 100vw, 50vw" />
+            <Reveal deal delay={140}>
+              <Link href={routes.films} className={`${p.door} ${p.doorBlush}`}>
+                <div className={`${s.frame} ${s.zoom} ${p.doorPhoto}`}>
+                  <Photo src={films[2]?.thumbUrl ?? film?.thumbUrl ?? null} alt="A recent wedding film still" sizes="(max-width: 48rem) 100vw, 45vw" />
                   <span className={s.playBadge} aria-hidden="true"><PlayIcon /></span>
                 </div>
-                <div className={s.doorBody}>
-                  <h3 className={s.h3}>Films</h3>
-                  <p>Wedding highlight films and trailers that let you feel the day again.</p>
-                  <span className={s.arrowLink}>Watch Our Films <Arrow /></span>
-                </div>
+                <h3 className={s.h3}>Films</h3>
+                <p>Wedding highlight films and trailers that let you feel the day again.</p>
+                <span className={s.arrowLink}>Watch Our Films <Arrow /></span>
               </Link>
             </Reveal>
+            <Prop art="eucalyptus" className={p.dEuc} r={24} sy={110} sr={-12} d={12} />
+            <Prop art="rose" className={p.dRose} r={8} sy={-90} sr={26} d={18} />
           </div>
         </div>
-      </section>
+      </Scene>
 
       {/* SAME-WEDDING PAIRS — rendered only when genuine matches exist */}
       {pairs.length > 0 && (
@@ -128,16 +134,13 @@ export default async function HomeView({ routes }: { routes: SiteRoutes }) {
       )}
 
       {/* OUR APPROACH — existing approved copy, with a fine-art collage */}
-      <section className={`${s.section} ${s.artSection} ${pairs.length ? s.grain : s.band}`} aria-labelledby="scp-approach">
-        {!pairs.length && <TornEdge variant="story" />}
-        <div className={s.artLayer} aria-hidden="true">
-          <Contour variant="drift" className={s.storyContour} />
-        </div>
+      <Scene className={`${s.section} ${s.band} ${p.torn}`} aria-labelledby="scp-approach">
+        <PaperEdge tone="wash" />
+        <Prop art="ribbon" className={p.sRib} r={-6} sy={70} sr={9} d={8} />
         <div className={`${s.wrap} ${s.split} ${s.above}`}>
-          <Reveal>
+          <Reveal deal>
             <div className={s.collage}>
-              <Wash tone="sand" className={s.collageWash} />
-              <div className={`${s.frame} ${s.collageMain}`}>
+              <div className={`${s.frame} ${s.collageMain} ${p.mounted}`}>
                 <Photo src={story.christineImageUrl ?? story.aboutImageUrl} alt="Christine of Story Cruz Films" sizes="(max-width: 52rem) 80vw, 32vw" />
               </div>
               {story.christineImageUrl && story.aboutImageUrl && (
@@ -145,6 +148,7 @@ export default async function HomeView({ routes }: { routes: SiteRoutes }) {
                   <Photo src={story.aboutImageUrl} alt="About Story Cruz Films" sizes="(max-width: 52rem) 40vw, 16vw" />
                 </div>
               )}
+              <Prop art="cosmos" className={p.sCos} r={-20} sy={-70} sr={14} d={16} />
             </div>
           </Reveal>
           <Reveal delay={100}>
@@ -162,20 +166,23 @@ export default async function HomeView({ routes }: { routes: SiteRoutes }) {
             <Link href={routes.story} className={s.arrowLink}>Read our story <Arrow /></Link>
           </Reveal>
         </div>
-      </section>
+      </Scene>
 
       {/* REAL REVIEWS from the existing site content */}
       {quotes.length > 0 && (
-        <section className={s.section} style={{ paddingTop: 0 }} aria-labelledby="scp-kind">
+        <section className={`${s.section} ${p.torn}`} style={{ paddingBottom: '11rem' }} aria-labelledby="scp-kind">
+          <PaperEdge tone="ivory" />
           <div className={s.wrap}>
             <p className={s.eyebrow}>Kind words from couples</p>
             <h2 id="scp-kind" className={s.h2} style={{ marginBottom: '2.5rem' }}>In their <em>own words.</em></h2>
-            <div className={s.quotes}>
-              {quotes.map((q) => (
-                <Reveal key={q.couple + q.quote.slice(0, 12)}>
-                  <figure className={s.quote}>
+            <div className={p.letters}>
+              {quotes.map((q, n) => (
+                <Reveal key={q.couple + q.quote.slice(0, 12)} deal delay={n * 130}>
+                  <figure className={`${p.sheetTall} ${p.letterCard}`}>
                     <blockquote>“{q.quote.length > 260 ? q.quote.slice(0, 257).trimEnd() + '…' : q.quote}”</blockquote>
                     <figcaption>{q.couple}{q.location ? ` · ${q.location}` : ''}</figcaption>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/art/seal.webp" alt="" width={420} height={415} loading="lazy" className={p.waxSeal} />
                   </figure>
                 </Reveal>
               ))}
@@ -185,17 +192,13 @@ export default async function HomeView({ routes }: { routes: SiteRoutes }) {
       )}
 
       {/* CTA */}
-      <section className={`${s.section} ${s.cta} ${s.artSection}`} aria-labelledby="scp-cta">
-        <TornEdge variant="closing" />
-        <div className={`${s.wrap} ${s.narrow} ${s.above}`}>
-          <h2 id="scp-cta" className={s.h2}>Let’s talk about <em>your day.</em></h2>
-          <p>We’d love to hear your story.</p>
-          <div className={s.btnRow}>
-            <Link href={routes.inquire} className={`${s.btn} ${s.btnLight}`}>Start an inquiry{routes.demoSuffix}</Link>
-            <Link href={routes.experience} className={`${s.btn} ${s.btnOutlineLight}`}>The experience</Link>
-          </div>
+      <EnvelopeInvite id="scp-cta" title={<>Let’s talk about <em>your day.</em></>}>
+        <p>We’d love to hear your story.</p>
+        <div className={p.letterBtns}>
+          <Link href={routes.inquire} className={`${s.btn} ${s.btnSolid}`}>Start an inquiry{routes.demoSuffix}</Link>
+          <Link href={routes.experience} className={`${s.btn} ${s.btnGhost}`}>The experience</Link>
         </div>
-      </section>
+      </EnvelopeInvite>
     </>
   )
 }

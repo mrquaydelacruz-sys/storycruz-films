@@ -144,7 +144,22 @@ export async function getAlbum(slug: string): Promise<AlbumDetail | null> {
   }
 }
 
-function toFilm(r: any): Film {
+/**
+ * YouTube's always-present thumbnail (hqdefault) has black bars baked in. Use the clean widescreen one when
+ * the video has it. HEAD request, cached for a day.
+ */
+async function filmStill(id: string): Promise<string> {
+  const wide = `https://img.youtube.com/vi/${id}/maxresdefault.jpg`
+  try {
+    const r = await fetch(wide, { method: 'HEAD', next: { revalidate: 86400 }, signal: AbortSignal.timeout(3000) })
+    if (r.ok) return wide
+  } catch {
+    // fall through to the thumbnail that always exists
+  }
+  return `https://img.youtube.com/vi/${id}/hqdefault.jpg`
+}
+
+async function toFilm(r: any): Promise<Film> {
   const t = splitTitle(r.title ?? '')
   const id = youTubeId(r.youtubeUrl)
   return {
@@ -154,7 +169,7 @@ function toFilm(r: any): Film {
     detail: t.detail,
     publishedAt: r.publishedAt ?? null,
     youtubeId: id,
-    thumbUrl: img(r.customThumbnail, 1400) ?? (id ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : null),
+    thumbUrl: img(r.customThumbnail, 1400) ?? (id ? await filmStill(id) : null),
   }
 }
 
@@ -167,7 +182,7 @@ export async function getFilms(): Promise<Film[]> {
       {},
       rv('film')
     )
-    return (rows ?? []).map(toFilm)
+    return await Promise.all((rows ?? []).map(toFilm))
   } catch {
     return []
   }
@@ -182,7 +197,7 @@ export async function getFilm(slug: string): Promise<Film | null> {
       { slug },
       rv('film')
     )
-    return r ? toFilm(r) : null
+    return r ? await toFilm(r) : null
   } catch {
     return null
   }

@@ -17,6 +17,8 @@
   --maxw: 78rem;
 
   position: relative;
+  /* decorative paper and flowers may hang off the sides; never let them widen the page */
+  overflow-x: clip;
   min-height: 100vh;
   background: var(--ivory);
   color: var(--charcoal);

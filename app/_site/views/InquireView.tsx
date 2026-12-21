@@ -1,6 +1,7 @@
 import type { SiteRoutes } from '../routes'
 import s from '../site.module.css'
-import { Crumbs } from '../components/ui'
+import p from '../paper.module.css'
+import { PageHero, PaperEdge } from '../components/Stationery'
 import { getStory } from '../data'
 
 /**
@@ -12,17 +13,16 @@ export default async function InquireView({ routes, form }: { routes: SiteRoutes
   const d = await getStory()
   const live = routes.mode === 'live'
   return (
-    <section className={`${s.wrap} ${s.pageHead} ${s.section}`} style={{ paddingTop: 'clamp(2.5rem,6vw,5rem)' }}>
-      <Crumbs items={[{ label: routes.homeLabel, href: routes.home }, { label: 'Inquire' }]} />
-      <div className={live ? s.formStack : s.formGrid}>
-        <div>
-          <h1 className={s.h1} style={{ fontSize: 'clamp(2.4rem,5.5vw,4.4rem)' }}>{d.inquireTitle ?? 'Your next chapter begins'}</h1>
-          <div className={s.prose} style={{ marginTop: '1.6rem' }}>
-            {d.inquireParagraphs.map((p) => <p key={p.slice(0, 24)}>{p}</p>)}
-          </div>
+    <>
+      <PageHero look="inquire" small crumbs={[{ label: routes.homeLabel, href: routes.home }, { label: 'Inquire' }]} title={d.inquireTitle ?? 'Your next chapter begins'}>
+        <div className={s.prose} style={{ marginTop: '1.2rem' }}>
+          {d.inquireParagraphs.map((x) => <p key={x.slice(0, 24)}>{x}</p>)}
         </div>
-        {live ? <div className={s.darkPanel}>{form}</div> : form}
-      </div>
-    </section>
+      </PageHero>
+      <section className={`${s.section} ${p.torn}`} style={{ paddingTop: '2.5rem' }}>
+        <PaperEdge tone="ivory" />
+        <div className={s.wrap}>{live ? <div className={s.darkPanel}>{form}</div> : form}</div>
+      </section>
+    </>
   )
 }

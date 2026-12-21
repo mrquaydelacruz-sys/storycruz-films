@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useSelectedLayoutSegments } from 'next/navigation'
 import s from '../site.module.css'
+import Petals from './Petals'
+import PageTurn from './PageTurn'
 import type { ShellRoutes } from '../routes'
 import type { SiteChromeData } from '@/lib/site-chrome'
 
@@ -112,7 +114,7 @@ export default function SiteShell({
             <span className={s.logoWord}>Story Cruz Films</span>
           </Link>
 
-          <nav className={s.nav} aria-label="Preview">
+          <nav className={s.nav} aria-label="Main">
             {NAV.map((n) => (
               <Link
                 key={n.href}
@@ -144,7 +146,7 @@ export default function SiteShell({
         className={`${s.mobilePanel} ${open ? s.mobilePanelOpen : ''}`}
         role="dialog"
         aria-modal="true"
-        aria-label="Preview menu"
+        aria-label="Menu"
         aria-hidden={!open}
         inert={!open ? true : undefined}
       >
@@ -154,7 +156,7 @@ export default function SiteShell({
             Close
           </button>
         </div>
-        <nav className={s.mobileLinks} aria-label="Preview mobile">
+        <nav className={s.mobileLinks} aria-label="Mobile">
           {NAV.map((n) => (
             <Link
               key={n.href}
@@ -172,6 +174,9 @@ export default function SiteShell({
       <main id="scp-main" tabIndex={-1} style={{ outline: 'none' }}>
         {children}
       </main>
+
+      <Petals />
+      <PageTurn />
 
       <footer className={s.footer}>
         <div className={s.wrap}>

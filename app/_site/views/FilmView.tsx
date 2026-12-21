@@ -2,7 +2,9 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { SiteRoutes } from '../routes'
 import s from '../site.module.css'
-import { Arrow, Crumbs } from '../components/ui'
+import p from '../paper.module.css'
+import { PageHero, PaperEdge } from '../components/Stationery'
+import { Arrow } from '../components/ui'
 import FilmPlayer from '../components/FilmPlayer'
 import { formatDate, getAlbums, getFilm, getFilms, matchPairs } from '../data'
 
@@ -15,13 +17,12 @@ export default async function FilmView({ slug, routes }: { slug: string; routes:
 
   return (
     <>
-      <section className={`${s.wrap} ${s.pageHead}`}>
-        <Crumbs items={[{ label: routes.homeLabel, href: routes.home }, { label: 'Films', href: routes.films }, { label: film.couple }]} />
-        <h1 className={s.h1} style={{ fontSize: 'clamp(2.4rem,6vw,4.6rem)' }}>{film.couple}</h1>
+      <PageHero look="films" small crumbs={[{ label: routes.homeLabel, href: routes.home }, { label: 'Films', href: routes.films }, { label: film.couple }]} title={film.couple}>
         <p className={s.lede}>{[film.detail, formatDate(film.publishedAt)].filter(Boolean).join(' · ')}</p>
-      </section>
-      <section className={`${s.wrap} ${s.section}`} style={{ paddingTop: '1rem' }}>
-        <FilmPlayer youtubeId={film.youtubeId} title={film.title} poster={film.thumbUrl} />
+      </PageHero>
+      <div className={p.torn}><PaperEdge tone="ivory" />
+      <section className={`${s.wrap} ${s.section}`} style={{ paddingTop: '2.5rem' }}>
+        <div className={p.mounted}><FilmPlayer youtubeId={film.youtubeId} title={film.title} poster={film.thumbUrl} /></div>
         <p className={`${s.muted} ${s.small}`} style={{ marginTop: '0.8rem' }}>
           The video loads only when you press play.
         </p>
@@ -35,6 +36,7 @@ export default async function FilmView({ slug, routes }: { slug: string; routes:
           {next && <Link href={routes.film(next.slug)} className={s.arrowLink}>Next: {next.couple} <Arrow /></Link>}
         </div>
       </section>
+      </div>
     </>
   )
 }
