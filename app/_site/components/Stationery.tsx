@@ -4,7 +4,10 @@ import s from '../site.module.css'
 import Scene from './Scene'
 import { Crumbs } from './ui'
 
-/** Photographic cut-outs in /public/art (shadows are baked in, so nothing is filtered while moving). */
+/**
+ * Photographic cut-outs in /public/art (shadows are baked in, so nothing is filtered while moving).
+ * Each has a phone-size twin of the same name in /public/art/sm.
+ */
 const ART = {
   rose: [640, 630],
   eucalyptus: [860, 759],
@@ -23,6 +26,19 @@ const ART = {
   envelope: [860, 800],
 } as const
 export type ArtName = keyof typeof ART
+
+/** Same breakpoint as the phone rules in paper.module.css. */
+const PHONE = '(max-width: 47.99rem)'
+
+/** The title sheet is the largest thing on screen but lives in CSS, so the browser would find it last. Ask for it first. */
+export function PreloadSheet({ phone }: { phone: 'paper-ivory' | 'paper-ivory-tall' }) {
+  return (
+    <>
+      <link rel="preload" as="image" href={`/art/sm/${phone}.webp`} media={PHONE} fetchPriority="high" />
+      <link rel="preload" as="image" href="/art/paper-ivory.webp" media="(min-width: 48rem)" fetchPriority="high" />
+    </>
+  )
+}
 
 export type Move = {
   /** resting rotation (deg) */
@@ -46,15 +62,18 @@ export function Prop({ art, className = '', eager = false, ...m }: { art: ArtNam
   const [w, h] = ART[art]
   return (
     <span aria-hidden="true" className={`${p.prop} ${className}`} style={move(m)}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/art/${art}.webp`} alt="" width={w} height={h} loading={eager ? 'eager' : 'lazy'} decoding="async" draggable={false} />
+      <picture>
+        <source media={PHONE} srcSet={`/art/sm/${art}.webp`} />
+        {/* Low priority: decoration must never hold up the title sheet, photos or script. */}
+        <img src={`/art/${art}.webp`} alt="" width={w} height={h} loading={eager ? 'eager' : 'lazy'} fetchPriority="low" decoding="async" draggable={false} />
+      </picture>
     </span>
   )
 }
 
 /** Full-width torn deckle edge; sits on top of the section above the one it belongs to. */
 export function PaperEdge({ tone }: { tone: 'ivory' | 'wash' | 'olive' | 'paper' }) {
-  return <span aria-hidden="true" className={p.edge} style={{ backgroundImage: `url(/art/edge-${tone}.webp)` }} />
+  return <span aria-hidden="true" className={p.edge} style={{ '--edge': `url(/art/edge-${tone}.webp)`, '--edge-sm': `url(/art/sm/edge-${tone}.webp)` } as CSSProperties} />
 }
 
 export type HeroLook = 'photos' | 'films' | 'story' | 'experience' | 'inquire'
@@ -122,6 +141,7 @@ export function PageHero({
   const { ground, items } = STILL_LIFE[look]
   return (
     <Scene mode="hero" className={`${p.table} ${p.pageHero} ${ground}`}>
+      <PreloadSheet phone="paper-ivory" />
       <div className={p.stage}>
         <div className={p.still}>
           {items.map(({ at, ...it }) => <Prop key={it.art} {...it} className={at} eager />)}
@@ -147,13 +167,13 @@ export function EnvelopeInvite({ id, title, children }: { id: string; title: Rea
       <Prop art="rings" className={p.iRings} r={-6} sy={-50} sr={8} d={24} />
       <div className={p.envelope}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/art/envelope.webp" alt="" width={860} height={800} loading="lazy" className={p.envBack} />
+        <img src="/art/envelope.webp" srcSet="/art/sm/envelope.webp 720w, /art/envelope.webp 860w" sizes="(max-width: 47.99rem) 240px, 860px" alt="" width={860} height={800} loading="lazy" className={p.envBack} />
         <div className={`${p.sheetTall} ${p.letter}`}>
           <h2 id={id} className={s.h2}>{title}</h2>
           {children}
         </div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/art/envelope.webp" alt="" width={860} height={800} loading="lazy" className={p.envFront} />
+        <img src="/art/envelope.webp" srcSet="/art/sm/envelope.webp 720w, /art/envelope.webp 860w" sizes="(max-width: 47.99rem) 240px, 860px" alt="" width={860} height={800} loading="lazy" className={p.envFront} />
       </div>
     </Scene>
   )

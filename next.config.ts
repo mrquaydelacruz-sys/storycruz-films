@@ -21,6 +21,11 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Stationery artwork and film loops. Rename a file when its picture changes.
+        source: "/:dir(art|film)/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=31536000" }],
+      },
+      {
         source: "/:path*",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },

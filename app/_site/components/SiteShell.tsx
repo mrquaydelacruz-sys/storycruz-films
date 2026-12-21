@@ -110,7 +110,7 @@ export default function SiteShell({
         <div className={s.headerInner}>
           <Link href={routes.home} className={s.logo} aria-label={isPreview ? 'Story Cruz Films — preview home' : 'Story Cruz Films — home'}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.png" alt="" width={54} height={54} />
+            <img src="/logo-mark.webp" alt="" width={54} height={54} />
             <span className={s.logoWord}>Story Cruz Films</span>
           </Link>
 

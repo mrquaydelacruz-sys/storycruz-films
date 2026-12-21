@@ -6,7 +6,7 @@ import Reveal from '../components/Reveal'
 import { Arrow, Photo, PlayIcon } from '../components/ui'
 import FilmLoop from '../components/FilmLoop'
 import Scene from '../components/Scene'
-import { EnvelopeInvite, PaperEdge, Prop, move } from '../components/Stationery'
+import { EnvelopeInvite, PaperEdge, PreloadSheet, Prop, move } from '../components/Stationery'
 import { getAlbums, getFilms, getHome, getStory, matchPairs, formatDate } from '../data'
 
 /** Silent montage of several weddings, playing in the opening print. */
@@ -23,6 +23,7 @@ export default async function HomeView({ routes }: { routes: SiteRoutes }) {
     <>
       {/* OPENING — an invitation suite laid out on the table; the layers slide apart on scroll */}
       <Scene mode="hero" className={`${p.table} ${p.groundOlive} ${p.hero}`} aria-labelledby="scp-h1">
+        <PreloadSheet phone="paper-ivory-tall" />
         <div className={p.heroStage}>
           <Prop art="paper-sage" className={p.bgSage} eager r={-7} sx={-90} sy={-30} sr={-7} d={5} i={0} />
           <Prop art="paper-blush" className={p.bgBlush} eager r={6} sx={90} sy={50} sr={7} d={6} i={1} />
