@@ -4,10 +4,13 @@ import s from '../site.module.css'
 import p from '../paper.module.css'
 import Reveal from '../components/Reveal'
 import { Arrow, Photo, PlayIcon } from '../components/ui'
+import FilmLoop from '../components/FilmLoop'
 import Scene from '../components/Scene'
 import { EnvelopeInvite, PaperEdge, Prop, move } from '../components/Stationery'
 import { getAlbums, getFilms, getHome, getStory, matchPairs, formatDate } from '../data'
 
+/** Silent montage of several weddings, playing in the opening print. */
+const LOOP = { src: '/film/montage.mp4', poster: '/film/montage.webp' }
 
 export default async function HomeView({ routes }: { routes: SiteRoutes }) {
   const [home, albums, films, story] = await Promise.all([getHome(), getAlbums(), getFilms(), getStory()])
@@ -36,17 +39,14 @@ export default async function HomeView({ routes }: { routes: SiteRoutes }) {
               </span>
             </Link>
           )}
-          {film && (
-            <Link href={routes.films} className={`${p.print} ${p.printR}`} style={move({ r: 5, sx: 110, sy: 70, sr: 9, d: 12, i: 3 })}>
-              <span className={p.printCard}>
-                <span className={`${s.frame} ${s.kenburns}`} style={{ display: 'block' }}>
-                  <Photo src={film.thumbUrl} alt={`Wedding film still — ${film.couple}`} sizes="(max-width: 62rem) 80vw, 40vw" priority />
-                  <span className={s.playBadge} aria-hidden="true"><PlayIcon /></span>
-                </span>
-                <span className={p.printNote}>{film.couple}, on film</span>
-              </span>
-            </Link>
-          )}
+          <div className={`${p.print} ${p.printR}`} style={move({ r: 2.5, sx: 90, sy: 60, sr: 5, d: 12, i: 3 })}>
+            <div className={`${p.printCard} ${p.printWide}`}>
+              <div className={s.frame}>
+                <FilmLoop src={LOOP.src} poster={LOOP.poster} alt="A bride and groom dancing in a field, from our wedding films" sizes="(max-width: 62rem) 92vw, 38vw" />
+              </div>
+              <Link href={routes.films} className={`${p.printNote} ${p.printLink}`}>Our couples, on film</Link>
+            </div>
+          </div>
 
           <div className={`${p.sheet} ${p.heroSheet}`} style={move({ r: -0.6, sy: -70, sr: 1.5, d: 3, i: 2 })}>
             <p className={s.eyebrow}>{story.location}</p>

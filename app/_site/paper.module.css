@@ -100,6 +100,9 @@
 .printCard > :first-child {
   aspect-ratio: 4 / 5;
 }
+.printWide > :first-child {
+  aspect-ratio: 16 / 9;
+}
 .printNote {
   display: block;
   padding: 0.55rem 0.2rem 0.7rem;
@@ -110,6 +113,46 @@
   text-align: center;
   color: var(--ink);
 }
+/* The caption's link covers the whole print; the pause button sits above it. */
+.printLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.loop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.5s;
+}
+.loopBtn {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.loopBtn span {
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ivory) 82%, transparent);
+}
+.loopBtn svg { width: 0.8rem; height: 0.8rem; }
+.loopBtn:focus-visible span { outline: 2px solid var(--ink); outline-offset: 2px; }
 
 /* ---------- Homepage opening ---------- */
 .hero {
@@ -127,12 +170,14 @@
 }
 .heroSheet {
   z-index: 3;
-  width: min(52rem, 62vw);
-  padding: clamp(4rem, 6.4vw, 6.2rem) clamp(3rem, 6vw, 6rem) clamp(4rem, 6vw, 5.8rem);
+  justify-self: start;
+  margin-left: 11.5%;
+  width: 56%;
+  padding: clamp(4rem, 6.4vw, 6.2rem) clamp(2.4rem, 4.4vw, 4.4rem) clamp(4rem, 6vw, 5.8rem);
   text-align: center;
 }
 .heroSheet h1 {
-  font-size: clamp(2.5rem, 4.9vw, 4.6rem);
+  font-size: clamp(2.3rem, 3.85vw, 3.7rem);
 }
 .heroBtns {
   display: flex;
@@ -143,13 +188,18 @@
 }
 .bgSage { width: 46%; left: 1%; top: -15%; z-index: 0; }
 .bgBlush { width: 46%; right: 0; bottom: -20%; z-index: 0; }
-.printL { width: 21%; left: 1.5%; top: 7%; z-index: 2; }
-.printR { width: 21%; right: 1.5%; top: 1%; z-index: 2; }
-.fRose { width: 17%; left: 15.5%; top: -13%; z-index: 5; }
+.printL { width: 18%; left: -2%; top: 14%; z-index: 2; }
+/* the title sheet overlaps this print's right side, so its caption keeps left */
+@media (min-width: 62.01rem) {
+  .printL .printNote { padding-right: 24%; font-size: 1rem; }
+}
+.printR { width: 38%; right: -2.5%; top: -3%; z-index: 4; }
+.fRose { width: 15%; left: 9%; top: -13%; z-index: 5; }
 .fEuc { width: 27%; left: -1%; top: -20%; z-index: 4; }
-.fRan { width: 12.5%; right: 14%; bottom: -10%; z-index: 5; }
-.fCos { width: 18%; right: 0; bottom: -23%; z-index: 4; }
-.fRings { width: 15%; left: 17%; bottom: -7%; z-index: 5; }
+.fRan { width: 12.5%; right: 24%; bottom: -10%; z-index: 5; }
+/* tucked under the film print, so it never drifts over the caption */
+.fCos { width: 18%; right: 0; bottom: -23%; z-index: 2; }
+.fRings { width: 14%; left: 11%; bottom: -8%; z-index: 5; }
 
 /* ---------- Torn edge between sections ---------- */
 .edge {
@@ -399,20 +449,21 @@
 }
 
 @media (max-width: 62rem) {
-  .heroSheet { width: min(46rem, 100%); padding: 5.4rem 6.5rem 5.6rem; }
+  .heroSheet { justify-self: center; margin-left: 0; width: min(46rem, 100%); padding: 5.4rem 6.5rem 5.6rem; }
   .heroSheet h1 { font-size: clamp(2.35rem, 6.4vw, 3.6rem); }
   .hero { padding: 4.4rem 0.6rem 8rem; min-height: 0; }
-  .printL, .printR { position: relative; inset: auto; width: min(88%, 17rem); justify-self: center; margin-top: -2.4rem; z-index: 4; }
+  .printL, .printR { position: relative; inset: auto; }
+  .printL { width: min(88%, 16rem); order: 1; justify-self: center; margin-top: -0.6rem; z-index: 3; }
   .heroStage { grid-template-columns: 1fr 1fr; }
   .heroSheet { grid-column: 1 / -1; order: -1; }
-  .printR { margin-top: 0.4rem; }
+  .printR { grid-column: 1 / -1; width: min(95%, 36rem); justify-self: center; margin-top: -2.2rem; z-index: 4; }
   .bgSage { width: 84%; left: -16%; top: -5%; }
   .bgBlush { width: 92%; right: -22%; bottom: 4%; }
   .fEuc { width: 46%; left: -13%; top: -7%; }
   .fRose { width: 25%; left: 1%; top: -5%; }
-  .fCos { width: 34%; right: -8%; bottom: -8%; z-index: 5; }
-  .fRan { width: 20%; right: 0; top: auto; bottom: min(17.5rem, 37%); }
-  .fRings { width: 29%; left: 36%; bottom: -8%; z-index: 6; }
+  .fCos { width: 34%; right: -8%; bottom: -13%; z-index: 3; }
+  .fRan { width: 25%; right: 15%; top: auto; bottom: 9%; z-index: 3; }
+  .fRings { width: 25%; left: 50%; bottom: -7%; z-index: 4; }
   .iRight { width: 38vw; right: -9%; top: 6%; }
   .iLeft { width: 42vw; left: -12%; bottom: 3%; }
   .iLeft2 { left: 2%; bottom: 1%; width: 19vw; z-index: 4; }
@@ -427,7 +478,9 @@
   .doors { grid-template-columns: 1fr; gap: 2.5rem; }
   .doorBlush { transform: rotate(1.3deg); }
   .doorBlush:hover { transform: none; }
-  .dBow { top: -3.6rem; }
+  .dBow { top: -3rem; --sy: 0 !important; }
+  /* keep both prints on screen while the hero scrolls away */
+  .printL, .printR { --sx: 0 !important; --sr: 0 !important; }
   .dRose { right: -4%; bottom: -5%; }
   .dEuc { left: -9%; bottom: 45%; }
   .sCos { left: -4%; }

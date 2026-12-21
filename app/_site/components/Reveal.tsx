@@ -36,7 +36,8 @@ export default function Reveal({
           io.disconnect()
         }
       },
-      { rootMargin: '0px 0px -8% 0px' }
+      // tall top margin: anything already scrolled past counts too, so a fast jump never leaves it hidden
+      { rootMargin: '100000px 0px -8% 0px' }
     )
     io.observe(el)
     return () => io.disconnect()
