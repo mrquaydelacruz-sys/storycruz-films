@@ -2,12 +2,15 @@ import Link from 'next/link'
 import type { SiteRoutes } from '../routes'
 import s from '../site.module.css'
 import p from '../paper.module.css'
+import l from '../letters.module.css'
 import Reveal from '../components/Reveal'
 import { Arrow, Photo, PlayIcon } from '../components/ui'
 import FilmLoop from '../components/FilmLoop'
 import Scene from '../components/Scene'
+import Letters from '../components/Letters'
 import { EnvelopeInvite, PaperEdge, PreloadSheet, Prop, move } from '../components/Stationery'
 import { getAlbums, getFilms, getHome, getStory, matchPairs, formatDate } from '../data'
+import { getLetters, GOOGLE } from '../reviews'
 
 /** Silent montage of several weddings, playing in the opening print. */
 const LOOP = { src: '/film/montage.mp4', poster: '/film/montage.webp' }
@@ -17,7 +20,7 @@ export default async function HomeView({ routes }: { routes: SiteRoutes }) {
   const pairs = matchPairs(albums, films)
   const album = albums[0]
   const film = films[0]
-  const quotes = home.testimonials.filter((t) => t.quote).slice(0, 3)
+  const letters = getLetters(home.testimonials, albums, films, routes)
 
   return (
     <>
@@ -169,28 +172,23 @@ export default async function HomeView({ routes }: { routes: SiteRoutes }) {
         </div>
       </Scene>
 
-      {/* REAL REVIEWS from the existing site content */}
-      {quotes.length > 0 && (
-        <section className={`${s.section} ${p.torn}`} style={{ paddingBottom: '11rem' }} aria-labelledby="scp-kind">
-          <PaperEdge tone="ivory" />
-          <div className={s.wrap}>
-            <p className={s.eyebrow}>Kind words from couples</p>
-            <h2 id="scp-kind" className={s.h2} style={{ marginBottom: '2.5rem' }}>In their <em>own words.</em></h2>
-            <div className={p.letters}>
-              {quotes.map((q, n) => (
-                <Reveal key={q.couple + q.quote.slice(0, 12)} deal delay={n * 130}>
-                  <figure className={`${p.sheetTall} ${p.letterCard}`}>
-                    <blockquote>“{q.quote.length > 260 ? q.quote.slice(0, 257).trimEnd() + '…' : q.quote}”</blockquote>
-                    <figcaption>{q.couple}{q.location ? ` · ${q.location}` : ''}</figcaption>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/art/seal.webp" alt="" width={420} height={415} loading="lazy" className={p.waxSeal} />
-                  </figure>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      {/* REVIEWS — Google first, then the ones kept in Sanity */}
+      <section className={`${s.section} ${p.torn}`} style={{ paddingBottom: '11rem' }} aria-labelledby="scp-kind">
+        <PaperEdge tone="ivory" />
+        <div className={s.wrap}>
+          <Letters letters={letters}>
+            <h2 id="scp-kind" className={s.h2}>In their <em>own words.</em></h2>
+            <a href={GOOGLE.url} target="_blank" rel="noopener noreferrer" className={l.rating}>
+              <span className={l.stars} aria-hidden="true">
+                {[0, 1, 2, 3, 4].map((n) => (
+                  <svg key={n} viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9z" /></svg>
+                ))}
+              </span>
+              <span>{GOOGLE.rating} from {GOOGLE.count} Google reviews</span>
+            </a>
+          </Letters>
+        </div>
+      </section>
 
       {/* CTA */}
       <EnvelopeInvite id="scp-cta" title={<>Let’s talk about <em>your day.</em></>}>
